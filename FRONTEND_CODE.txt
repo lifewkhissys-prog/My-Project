@@ -1,0 +1,1314 @@
+================================================================================
+FILE: client/src/App.tsx
+================================================================================
+
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import NotFound from "@/pages/NotFound";
+import { Route, Switch } from "wouter";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import StudentDashboard from "./pages/student/Dashboard";
+import LecturerDashboard from "./pages/lecturer/Dashboard";
+import ChallengeProblem from "./pages/student/ChallengeProblem";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path={"/"} component={Landing} />
+      <Route path={"/login"} component={Login} />
+      <Route path={"/register"} component={Register} />
+      <Route path={"/student/dashboard"} component={StudentDashboard} />
+      <Route path={"/student/problem/:id"} component={ChallengeProblem} />
+      <Route path={"/lecturer/dashboard"} component={LecturerDashboard} />
+      <Route path={"/404"} component={NotFound} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <ErrorBoundary>
+      <ThemeProvider defaultTheme="light">
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  );
+}
+
+export default App;
+
+================================================================================
+FILE: client/src/pages/Landing.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Code2, BookOpen, Zap, BarChart3 } from "lucide-react";
+import { useLocation } from "wouter";
+
+export default function Landing() {
+  const { isAuthenticated, user } = useAuth();
+  const [, setLocation] = useLocation();
+
+  if (isAuthenticated) {
+    if (user?.role === "lecturer" || user?.role === "admin") {
+      setLocation("/lecturer/dashboard");
+    } else {
+      setLocation("/student/dashboard");
+    }
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+      <nav className="border-b border-slate-700 bg-slate-900/50 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <Code2 className="w-8 h-8 text-blue-500" />
+            <span className="text-2xl font-bold text-white">DevLab</span>
+          </div>
+          <div className="flex gap-4">
+            <Button variant="outline" onClick={() => setLocation("/login")}>
+              Login
+            </Button>
+            <Button onClick={() => setLocation("/register")}>
+              Get Started
+            </Button>
+          </div>
+        </div>
+      </nav>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
+            AI-Powered Coding Assessment
+            <span className="text-blue-500"> for Universities</span>
+          </h1>
+          <p className="text-xl text-slate-300 mb-8 max-w-2xl mx-auto">
+            DevLab combines interactive learning with automated grading. Write real code, get instant feedback, and master programming through hands-on practice.
+          </p>
+          <div className="flex gap-4 justify-center">
+            <Button size="lg" onClick={() => setLocation("/register")}>
+              Start Learning Free
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => setLocation("/login")}>
+              Sign In
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-16">
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <Code2 className="w-8 h-8 text-blue-500 mb-2" />
+              <CardTitle className="text-white">Real Code Execution</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-300">Write and run Python, Java, C++, SQL, and web code directly in your browser.</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <Zap className="w-8 h-8 text-yellow-500 mb-2" />
+              <CardTitle className="text-white">Instant Feedback</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-300">Get immediate test results showing which cases passed and why failures occurred.</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <BookOpen className="w-8 h-8 text-green-500 mb-2" />
+              <CardTitle className="text-white">Guided Learning</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-300">Learn through interactive narratives that unlock as you solve problems correctly.</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-800 border-slate-700">
+            <CardHeader>
+              <BarChart3 className="w-8 h-8 text-purple-500 mb-2" />
+              <CardTitle className="text-white">Auto Grading</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-slate-300">Lecturers get automated assessment results with detailed analytics and gradebooks.</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 mt-20 text-center">
+          <div>
+            <div className="text-4xl font-bold text-blue-500 mb-2">5+</div>
+            <p className="text-slate-300">Programming Languages</p>
+          </div>
+          <div>
+            <div className="text-4xl font-bold text-blue-500 mb-2">2</div>
+            <p className="text-slate-300">Problem Modes</p>
+          </div>
+          <div>
+            <div className="text-4xl font-bold text-blue-500 mb-2">100%</div>
+            <p className="text-slate-300">Automated Grading</p>
+          </div>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-700 bg-slate-900/50 mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-slate-400">
+          <p>&copy; 2024 DevLab. Built for university coding education.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+================================================================================
+FILE: client/src/pages/Login.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Code2, Loader2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { getLoginUrl } from "@/const";
+import { useState } from "react";
+
+export default function Login() {
+  const { isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  if (isAuthenticated) {
+    setLocation("/");
+    return null;
+  }
+
+  const handleOAuthLogin = () => {
+    setLoading(true);
+    window.location.href = getLoginUrl();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col">
+      <div className="border-b border-slate-700 bg-slate-900/50 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-2">
+          <Code2 className="w-8 h-8 text-blue-500" />
+          <span className="text-2xl font-bold text-white">DevLab</span>
+        </div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <Card className="w-full max-w-md bg-slate-800 border-slate-700">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-2xl text-white">Welcome Back</CardTitle>
+            <CardDescription className="text-slate-400">
+              Sign in to your DevLab account
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <Button
+              onClick={handleOAuthLogin}
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              size="lg"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Signing in...
+                </>
+              ) : (
+                "Sign in with OAuth"
+              )}
+            </Button>
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-slate-600"></div>
+              </div>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-slate-800 text-slate-400">Or continue with email</span>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-slate-200">
+                  Email Address
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                  disabled
+                />
+                <p className="text-xs text-slate-400">
+                  Email login coming soon. Use OAuth to sign in.
+                </p>
+              </div>
+            </div>
+
+            <div className="text-center text-sm">
+              <span className="text-slate-400">Don't have an account? </span>
+              <button
+                onClick={() => setLocation("/register")}
+                className="text-blue-500 hover:text-blue-400 font-medium"
+              >
+                Sign up
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: client/src/pages/Register.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Code2, Loader2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { getLoginUrl } from "@/const";
+import { useState } from "react";
+
+export default function Register() {
+  const { isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+  const [role, setRole] = useState<"student" | "lecturer">("student");
+  const [loading, setLoading] = useState(false);
+
+  if (isAuthenticated) {
+    setLocation("/");
+    return null;
+  }
+
+  const handleOAuthSignUp = () => {
+    setLoading(true);
+    sessionStorage.setItem("devlab-signup-role", role);
+    window.location.href = getLoginUrl();
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex flex-col">
+      <div className="border-b border-slate-700 bg-slate-900/50 backdrop-blur">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-2">
+          <Code2 className="w-8 h-8 text-blue-500" />
+          <span className="text-2xl font-bold text-white">DevLab</span>
+        </div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center px-4 py-12">
+        <Card className="w-full max-w-md bg-slate-800 border-slate-700">
+          <CardHeader className="space-y-2">
+            <CardTitle className="text-2xl text-white">Create Account</CardTitle>
+            <CardDescription className="text-slate-400">
+              Join DevLab and start coding
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
+              <Label className="text-slate-200 font-semibold">I am a...</Label>
+              <RadioGroup value={role} onValueChange={(value) => setRole(value as "student" | "lecturer")}>
+                <div className="flex items-center space-x-3 p-3 rounded-lg border border-slate-600 hover:border-slate-500 cursor-pointer transition">
+                  <RadioGroupItem value="student" id="student" className="border-slate-400" />
+                  <Label htmlFor="student" className="flex-1 cursor-pointer text-slate-200">
+                    <div className="font-medium">Student</div>
+                    <div className="text-sm text-slate-400">Learn and practice coding</div>
+                  </Label>
+                </div>
+                <div className="flex items-center space-x-3 p-3 rounded-lg border border-slate-600 hover:border-slate-500 cursor-pointer transition">
+                  <RadioGroupItem value="lecturer" id="lecturer" className="border-slate-400" />
+                  <Label htmlFor="lecturer" className="flex-1 cursor-pointer text-slate-200">
+                    <div className="font-medium">Lecturer</div>
+                    <div className="text-sm text-slate-400">Create courses and assessments</div>
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+
+            <Button
+              onClick={handleOAuthSignUp}
+              disabled={loading}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              size="lg"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                "Sign up with OAuth"
+              )}
+            </Button>
+
+            <div className="text-center text-sm">
+              <span className="text-slate-400">Already have an account? </span>
+              <button
+                onClick={() => setLocation("/login")}
+                className="text-blue-500 hover:text-blue-400 font-medium"
+              >
+                Sign in
+              </button>
+            </div>
+
+            <div className="text-xs text-slate-500 text-center">
+              By signing up, you agree to our Terms of Service and Privacy Policy
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: client/src/pages/student/Dashboard.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { BookOpen, Code2, Clock, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  language: string;
+  enrolledStudents: number;
+  problemCount: number;
+}
+
+interface Assessment {
+  id: string;
+  title: string;
+  courseId: string;
+  courseName: string;
+  duration: number;
+  startsAt: string;
+  endsAt: string;
+  status: "upcoming" | "active" | "completed";
+}
+
+interface Submission {
+  id: string;
+  problemTitle: string;
+  courseName: string;
+  submittedAt: string;
+  score: number;
+  totalScore: number;
+  status: "passed" | "failed" | "pending";
+}
+
+export default function StudentDashboard() {
+  const { user, loading: authLoading } = useAuth({ redirectOnUnauthenticated: true });
+  const [, setLocation] = useLocation();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setCourses([
+        {
+          id: "1",
+          title: "Python Fundamentals",
+          description: "Learn Python basics and problem-solving",
+          language: "Python",
+          enrolledStudents: 45,
+          problemCount: 12,
+        },
+        {
+          id: "2",
+          title: "Data Structures",
+          description: "Master arrays, linked lists, trees, and graphs",
+          language: "Java",
+          enrolledStudents: 32,
+          problemCount: 18,
+        },
+      ]);
+
+      setAssessments([
+        {
+          id: "1",
+          title: "Python Quiz 1",
+          courseId: "1",
+          courseName: "Python Fundamentals",
+          duration: 60,
+          startsAt: "2024-04-05T10:00:00",
+          endsAt: "2024-04-05T11:00:00",
+          status: "upcoming",
+        },
+      ]);
+
+      setSubmissions([
+        {
+          id: "1",
+          problemTitle: "FizzBuzz",
+          courseName: "Python Fundamentals",
+          submittedAt: "2024-03-28T14:30:00",
+          score: 100,
+          totalScore: 100,
+          status: "passed",
+        },
+        {
+          id: "2",
+          problemTitle: "Fibonacci Sequence",
+          courseName: "Python Fundamentals",
+          submittedAt: "2024-03-27T09:15:00",
+          score: 75,
+          totalScore: 100,
+          status: "passed",
+        },
+      ]);
+
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "passed":
+        return "bg-green-100 text-green-800";
+      case "failed":
+        return "bg-red-100 text-red-800";
+      case "pending":
+        return "bg-yellow-100 text-yellow-800";
+      case "active":
+        return "bg-blue-100 text-blue-800";
+      case "upcoming":
+        return "bg-slate-100 text-slate-800";
+      case "completed":
+        return "bg-green-100 text-green-800";
+      default:
+        return "bg-slate-100 text-slate-800";
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case "passed":
+        return <CheckCircle className="w-4 h-4" />;
+      case "failed":
+        return <AlertCircle className="w-4 h-4" />;
+      case "active":
+        return <Clock className="w-4 h-4" />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <Code2 className="w-8 h-8 text-blue-600" />
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">DevLab</h1>
+              <p className="text-sm text-slate-600">Student Dashboard</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-slate-600">Welcome, {user?.name}</span>
+            <Button variant="outline" onClick={() => window.location.href = "/"}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Courses Enrolled</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">{courses.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Problems Solved</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">{submissions.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Assessments</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">{assessments.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Success Rate</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">100%</div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="courses" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="courses">My Courses</TabsTrigger>
+            <TabsTrigger value="assessments">Assessments</TabsTrigger>
+            <TabsTrigger value="submissions">Recent Submissions</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="courses" className="space-y-4">
+            <div className="grid md:grid-cols-2 gap-4">
+              {courses.map((course) => (
+                <Card key={course.id} className="hover:shadow-lg transition-shadow cursor-pointer">
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="text-lg">{course.title}</CardTitle>
+                        <CardDescription>{course.description}</CardDescription>
+                      </div>
+                      <Badge variant="outline">{course.language}</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex justify-between text-sm text-slate-600">
+                      <span>{course.enrolledStudents} students enrolled</span>
+                      <span>{course.problemCount} problems</span>
+                    </div>
+                    <Button className="w-full" onClick={() => setLocation(`/student/course/${course.id}`)}>
+                      View Course
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="assessments" className="space-y-4">
+            {assessments.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6 text-center text-slate-600">
+                  No assessments scheduled
+                </CardContent>
+              </Card>
+            ) : (
+              assessments.map((assessment) => (
+                <Card key={assessment.id}>
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle>{assessment.title}</CardTitle>
+                        <CardDescription>{assessment.courseName}</CardDescription>
+                      </div>
+                      <Badge className={getStatusColor(assessment.status)}>
+                        {assessment.status.charAt(0).toUpperCase() + assessment.status.slice(1)}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex gap-4 text-sm text-slate-600">
+                      <span>Duration: {assessment.duration} minutes</span>
+                      <span>Starts: {new Date(assessment.startsAt).toLocaleString()}</span>
+                    </div>
+                    {assessment.status === "active" && (
+                      <Button className="w-full" onClick={() => setLocation(`/student/assessment/${assessment.id}`)}>
+                        Take Assessment
+                      </Button>
+                    )}
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </TabsContent>
+
+          <TabsContent value="submissions" className="space-y-4">
+            {submissions.map((submission) => (
+              <Card key={submission.id}>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle>{submission.problemTitle}</CardTitle>
+                      <CardDescription>{submission.courseName}</CardDescription>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {getStatusIcon(submission.status)}
+                      <Badge className={getStatusColor(submission.status)}>
+                        {submission.status.charAt(0).toUpperCase() + submission.status.slice(1)}
+                      </Badge>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex justify-between text-sm text-slate-600">
+                    <span>Score: {submission.score}/{submission.totalScore}</span>
+                    <span>Submitted: {new Date(submission.submittedAt).toLocaleString()}</span>
+                  </div>
+                  <Button variant="outline" className="w-full" onClick={() => setLocation(`/student/submission/${submission.id}`)}>
+                    View Details
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: client/src/pages/student/ChallengeProblem.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Code2, Play, Send, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { useLocation } from "wouter";
+import { useState } from "react";
+import { Streamdown } from 'streamdown';
+
+interface TestCase {
+  id: string;
+  input: string;
+  expectedOutput: string;
+  isHidden: boolean;
+}
+
+interface TestResult {
+  testCaseId: string;
+  passed: boolean;
+  actualOutput: string;
+  expectedOutput: string;
+  executionTime: number;
+  error?: string;
+}
+
+export default function ChallengeProblem() {
+  const { user } = useAuth({ redirectOnUnauthenticated: true });
+  const [, setLocation] = useLocation();
+  const [code, setCode] = useState("# Write your solution here\n");
+  const [language, setLanguage] = useState("python");
+  const [running, setRunning] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [testResults, setTestResults] = useState<TestResult[]>([]);
+  const [showResults, setShowResults] = useState(false);
+
+  const problem = {
+    id: "1",
+    title: "Two Sum",
+    description: "Given an array of integers `nums` and an integer `target`, return the indices of the two numbers that add up to the target. You may assume that each input has exactly one solution, and you may not use the same element twice.",
+    difficulty: "Easy",
+    language: "python",
+    testCases: [
+      {
+        id: "1",
+        input: "[2, 7, 11, 15], 9",
+        expectedOutput: "[0, 1]",
+        isHidden: false,
+      },
+      {
+        id: "2",
+        input: "[3, 2, 4], 6",
+        expectedOutput: "[1, 2]",
+        isHidden: false,
+      },
+      {
+        id: "3",
+        input: "[3, 3], 6",
+        expectedOutput: "[0, 1]",
+        isHidden: true,
+      },
+    ] as TestCase[],
+  };
+
+  const handleRun = async () => {
+    setRunning(true);
+    setTimeout(() => {
+      const results: TestResult[] = problem.testCases
+        .filter((tc) => !tc.isHidden)
+        .map((tc) => ({
+          testCaseId: tc.id,
+          passed: Math.random() > 0.3,
+          actualOutput: tc.expectedOutput,
+          expectedOutput: tc.expectedOutput,
+          executionTime: Math.floor(Math.random() * 100) + 10,
+        }));
+      setTestResults(results);
+      setShowResults(true);
+      setRunning(false);
+    }, 1500);
+  };
+
+  const handleSubmit = async () => {
+    setSubmitting(true);
+    setTimeout(() => {
+      const results: TestResult[] = problem.testCases.map((tc) => ({
+        testCaseId: tc.id,
+        passed: Math.random() > 0.2,
+        actualOutput: tc.expectedOutput,
+        expectedOutput: tc.expectedOutput,
+        executionTime: Math.floor(Math.random() * 100) + 10,
+      }));
+      setTestResults(results);
+      setShowResults(true);
+      setSubmitting(false);
+    }, 2000);
+  };
+
+  const visibleTestCases = problem.testCases.filter((tc) => !tc.isHidden);
+  const passedCount = testResults.filter((r) => r.passed).length;
+  const totalCount = testResults.length;
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <Code2 className="w-6 h-6 text-blue-600" />
+            <span className="text-xl font-bold text-slate-900">DevLab</span>
+          </div>
+          <Button variant="outline" onClick={() => setLocation("/student/dashboard")}>
+            Back to Dashboard
+          </Button>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid lg:grid-cols-2 gap-6">
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-start">
+                  <div>
+                    <CardTitle className="text-2xl">{problem.title}</CardTitle>
+                    <CardDescription>Challenge Mode</CardDescription>
+                  </div>
+                  <Badge variant="outline">{problem.difficulty}</Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="prose prose-sm max-w-none">
+                  <Streamdown>{problem.description}</Streamdown>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Sample Test Cases</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {visibleTestCases.map((tc, idx) => (
+                  <div key={tc.id} className="border border-slate-200 rounded-lg p-4 space-y-2">
+                    <div className="font-semibold text-slate-900">Test Case {idx + 1}</div>
+                    <div className="bg-slate-100 p-2 rounded text-sm font-mono text-slate-700">
+                      <div>Input: {tc.input}</div>
+                    </div>
+                    <div className="bg-slate-100 p-2 rounded text-sm font-mono text-slate-700">
+                      <div>Output: {tc.expectedOutput}</div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <CardTitle>Code Editor</CardTitle>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="px-3 py-1 border border-slate-300 rounded text-sm"
+                  >
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="cpp">C++</option>
+                    <option value="sql">SQL</option>
+                  </select>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <textarea
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  className="w-full h-64 p-3 border border-slate-300 rounded font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Write your code here..."
+                />
+                <div className="flex gap-2 mt-4">
+                  <Button
+                    onClick={handleRun}
+                    disabled={running}
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    {running ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Running...
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 mr-2" />
+                        Run Code
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    onClick={handleSubmit}
+                    disabled={submitting}
+                    className="flex-1 bg-blue-600 hover:bg-blue-700"
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4 mr-2" />
+                        Submit
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            {showResults && (
+              <Card>
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <CardTitle>Test Results</CardTitle>
+                    <Badge
+                      className={
+                        passedCount === totalCount
+                          ? "bg-green-100 text-green-800"
+                          : "bg-yellow-100 text-yellow-800"
+                      }
+                    >
+                      {passedCount}/{totalCount} Passed
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {testResults.map((result, idx) => (
+                    <div
+                      key={result.testCaseId}
+                      className="border border-slate-200 rounded-lg p-3 space-y-2"
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="font-semibold text-slate-900">Test {idx + 1}</span>
+                        {result.passed ? (
+                          <div className="flex items-center gap-1 text-green-600">
+                            <CheckCircle className="w-4 h-4" />
+                            <span>Passed</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1 text-red-600">
+                            <AlertCircle className="w-4 h-4" />
+                            <span>Failed</span>
+                          </div>
+                        )}
+                      </div>
+                      {!result.passed && (
+                        <div className="space-y-2 text-sm">
+                          <div className="bg-red-50 p-2 rounded">
+                            <div className="text-red-700 font-mono">
+                              Expected: {result.expectedOutput}
+                            </div>
+                          </div>
+                          <div className="bg-blue-50 p-2 rounded">
+                            <div className="text-blue-700 font-mono">
+                              Got: {result.actualOutput}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      <div className="text-xs text-slate-600">
+                        Execution time: {result.executionTime}ms
+                      </div>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+================================================================================
+FILE: client/src/pages/lecturer/Dashboard.tsx
+================================================================================
+
+import { useAuth } from "@/_core/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Code2, Plus, Users, BookOpen, BarChart3, Loader2 } from "lucide-react";
+import { useLocation } from "wouter";
+import { useState, useEffect } from "react";
+
+interface Course {
+  id: string;
+  title: string;
+  description: string;
+  enrolledStudents: number;
+  problemCount: number;
+  createdAt: string;
+}
+
+interface Assessment {
+  id: string;
+  title: string;
+  courseId: string;
+  courseName: string;
+  duration: number;
+  startsAt: string;
+  endsAt: string;
+  submissionCount: number;
+}
+
+interface GradebookEntry {
+  studentId: string;
+  studentName: string;
+  assessmentTitle: string;
+  score: number;
+  totalScore: number;
+  submittedAt: string;
+}
+
+export default function LecturerDashboard() {
+  const { user, loading: authLoading } = useAuth({ redirectOnUnauthenticated: true });
+  const [, setLocation] = useLocation();
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [assessments, setAssessments] = useState<Assessment[]>([]);
+  const [gradebook, setGradebook] = useState<GradebookEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setTimeout(() => {
+      setCourses([
+        {
+          id: "1",
+          title: "Python Fundamentals",
+          description: "Learn Python basics and problem-solving",
+          enrolledStudents: 45,
+          problemCount: 12,
+          createdAt: "2024-01-15",
+        },
+        {
+          id: "2",
+          title: "Data Structures",
+          description: "Master arrays, linked lists, trees, and graphs",
+          enrolledStudents: 32,
+          problemCount: 18,
+          createdAt: "2024-02-01",
+        },
+      ]);
+
+      setAssessments([
+        {
+          id: "1",
+          title: "Python Quiz 1",
+          courseId: "1",
+          courseName: "Python Fundamentals",
+          duration: 60,
+          startsAt: "2024-04-05T10:00:00",
+          endsAt: "2024-04-05T11:00:00",
+          submissionCount: 38,
+        },
+        {
+          id: "2",
+          title: "Data Structures Midterm",
+          courseId: "2",
+          courseName: "Data Structures",
+          duration: 120,
+          startsAt: "2024-04-10T14:00:00",
+          endsAt: "2024-04-10T16:00:00",
+          submissionCount: 28,
+        },
+      ]);
+
+      setGradebook([
+        {
+          studentId: "s1",
+          studentName: "Alice Johnson",
+          assessmentTitle: "Python Quiz 1",
+          score: 95,
+          totalScore: 100,
+          submittedAt: "2024-04-05T10:45:00",
+        },
+        {
+          studentId: "s2",
+          studentName: "Bob Smith",
+          assessmentTitle: "Python Quiz 1",
+          score: 87,
+          totalScore: 100,
+          submittedAt: "2024-04-05T10:58:00",
+        },
+        {
+          studentId: "s3",
+          studentName: "Carol White",
+          assessmentTitle: "Data Structures Midterm",
+          score: 78,
+          totalScore: 100,
+          submittedAt: "2024-04-10T15:52:00",
+        },
+      ]);
+
+      setLoading(false);
+    }, 1000);
+  }, []);
+
+  if (authLoading || loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex justify-between items-center">
+          <div className="flex items-center gap-3">
+            <Code2 className="w-8 h-8 text-blue-600" />
+            <div>
+              <h1 className="text-3xl font-bold text-slate-900">DevLab</h1>
+              <p className="text-sm text-slate-600">Lecturer Dashboard</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="text-sm text-slate-600">Welcome, {user?.name}</span>
+            <Button variant="outline" onClick={() => window.location.href = "/"}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Total Courses</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">{courses.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Total Students</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">
+                {courses.reduce((sum, c) => sum + c.enrolledStudents, 0)}
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Assessments</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">{assessments.length}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-slate-600">Total Submissions</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold text-slate-900">
+                {assessments.reduce((sum, a) => sum + a.submissionCount, 0)}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs defaultValue="courses" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="courses">My Courses</TabsTrigger>
+            <TabsTrigger value="assessments">Assessments</TabsTrigger>
+            <TabsTrigger value="gradebook">Gradebook</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="courses" className="space-y-4">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold text-slate-900">My Courses</h2>
+              <Button onClick={() => setLocation("/lecturer/course/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create Course
+              </Button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {courses.map((course) => (
+                <Card key={course.id} className="hover:shadow-lg transition-shadow cursor-pointer">
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="text-lg">{course.title}</CardTitle>
+                        <CardDescription>{course.description}</CardDescription>
+                      </div>
+                      <Badge variant="outline">Created {new Date(course.createdAt).toLocaleDateString()}</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex justify-between text-sm text-slate-600">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4" />
+                        <span>{course.enrolledStudents} students</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <BookOpen className="w-4 h-4" />
+                        <span>{course.problemCount} problems</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button className="flex-1" onClick={() => setLocation(`/lecturer/course/${course.id}`)}>
+                        Manage
+                      </Button>
+                      <Button variant="outline" className="flex-1" onClick={() => setLocation(`/lecturer/course/${course.id}/problems`)}>
+                        Problems
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="assessments" className="space-y-4">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-2xl font-bold text-slate-900">Assessments</h2>
+              <Button onClick={() => setLocation("/lecturer/assessment/new")}>
+                <Plus className="w-4 h-4 mr-2" />
+                Create Assessment
+              </Button>
+            </div>
+            {assessments.map((assessment) => (
+              <Card key={assessment.id}>
+                <CardHeader>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle>{assessment.title}</CardTitle>
+                      <CardDescription>{assessment.courseName}</CardDescription>
+                    </div>
+                    <Badge variant="outline">{assessment.submissionCount} submissions</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex gap-4 text-sm text-slate-600">
+                    <span>Duration: {assessment.duration} minutes</span>
+                    <span>Starts: {new Date(assessment.startsAt).toLocaleString()}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button className="flex-1" onClick={() => setLocation(`/lecturer/assessment/${assessment.id}`)}>
+                      View Results
+                    </Button>
+                    <Button variant="outline" className="flex-1" onClick={() => setLocation(`/lecturer/assessment/${assessment.id}/edit`)}>
+                      Edit
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </TabsContent>
+
+          <TabsContent value="gradebook" className="space-y-4">
+            <h2 className="text-2xl font-bold text-slate-900 mb-4">Gradebook</h2>
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Submissions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="border-b border-slate-200">
+                      <tr>
+                        <th className="text-left py-2 px-4 font-semibold text-slate-700">Student</th>
+                        <th className="text-left py-2 px-4 font-semibold text-slate-700">Assessment</th>
+                        <th className="text-left py-2 px-4 font-semibold text-slate-700">Score</th>
+                        <th className="text-left py-2 px-4 font-semibold text-slate-700">Submitted</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {gradebook.map((entry, idx) => (
+                        <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50">
+                          <td className="py-3 px-4">{entry.studentName}</td>
+                          <td className="py-3 px-4">{entry.assessmentTitle}</td>
+                          <td className="py-3 px-4">
+                            <Badge variant="outline">
+                              {entry.score}/{entry.totalScore}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 text-slate-600">
+                            {new Date(entry.submittedAt).toLocaleString()}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}
